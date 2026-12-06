@@ -14,23 +14,28 @@
 
 ## 설치
 
-전제: Node.js 22 이상과 git (`brew install node git`, Debian/Ubuntu 는 `apt-get install -y nodejs npm git`. `node --version` 이 v22 이상인지 확인). Debian/Ubuntu 기본 패키지는 이보다 오래된 경우가 많습니다. 그렇다면 https://nodejs.org/en/download 의 안내(또는 nvm 같은 버전 관리자)로 설치하세요.
+전제: Node.js 22 이상 (`brew install node`, Debian/Ubuntu 는 `apt-get install -y nodejs npm`. `node --version` 이 v22 이상인지 확인). Debian/Ubuntu 기본 패키지는 이보다 오래된 경우가 많습니다. 그렇다면 https://nodejs.org/en/download 의 안내(또는 nvm 같은 버전 관리자)로 설치하세요.
+
+설치 없이 바로 실행:
 
 ```bash
-git clone https://github.com/LeeGyeongPil/mcp-refresh-doctor.git
-cd mcp-refresh-doctor
-npm ci
-npm run build
+npx mcp-refresh-doctor demo
 ```
 
-아래 명령은 `node dist/cli.js` 로 씁니다. `npm link` 를 하면(또는 레지스트리 설치 후에는) `mcp-refresh-doctor` 로 같습니다.
+또는 npm 에서 전역 설치(작성 시점 버전 0.2.1, [npm 패키지](https://www.npmjs.com/package/mcp-refresh-doctor)):
+
+```bash
+npm i -g mcp-refresh-doctor
+```
+
+아래 명령은 설치된 `mcp-refresh-doctor` 명령으로 씁니다. `npx` 로 쓸 때는 각 명령 앞에 `npx ` 를 붙이세요. 소스에서 직접 빌드하려면 [개발·기여](#개발기여)를 보세요.
 
 ## 빠르게 시작하기
 
 서버도 네트워크도 필요 없습니다. 연습용 목(mock) 서버 6개를 프로세스 안에서(in-process, 소켓·포트 없음) 돌리고, `check` 와 같은 엔진으로 하나씩 점검합니다.
 
 ```bash
-node dist/cli.js demo
+mcp-refresh-doctor demo
 ```
 
 ```
@@ -58,15 +63,15 @@ node dist/cli.js demo
 
 | 명령·옵션 | 하는 일 | 예 |
 |---|---|---|
-| `check <mcp-url>` | 로그인을 한 번(브라우저) 하고 C01~C14 검사 실행 | `node dist/cli.js check https://mcp.example.com/mcp` |
+| `check <mcp-url>` | 로그인을 한 번(브라우저) 하고 C01~C14 검사 실행 | `mcp-refresh-doctor check https://mcp.example.com/mcp` |
 | `--auto-consent` | 브라우저 없이 승인 리디렉션을 따라감(루프백 테스트 서버 전용) | `check http://127.0.0.1:8787/mcp --auto-consent` |
 | `--wait-expiry` | 액세스 토큰이 실제로 만료될 때까지 기다려 응답 확인(C15) | `check ... --wait-expiry --max-wait 3700` |
 | `--client-id <id> --redirect-port <n>` | 동적 등록 대신 미리 등록한 공개 클라이언트 사용 | |
 | `--scope`, `--timeout <초>`, `--allow-http` | 스코프 변경, 요청당 제한 시간, 루프백이 아닌 곳에 http 허용(권장 안 함) | |
 | `--json`, `--out <파일>` | JSON 리포트 출력·저장 | `check ... --json` |
 | `serve --preset <이름>` | 127.0.0.1 에 연습용 목 서버 시작(`--port`, `--ttl`) | `serve --preset expired-403 --ttl 5` |
-| `demo [--json]` | 프리셋 6종을 오프라인으로 점검 | `node dist/cli.js demo --json` |
-| `--lang en\|ko`, `-h`, `-v` | 출력 언어, 도움말, 버전 | `node dist/cli.js --version` 은 `0.2.1` |
+| `demo [--json]` | 프리셋 6종을 오프라인으로 점검 | `mcp-refresh-doctor demo --json` |
+| `--lang en\|ko`, `-h`, `-v` | 출력 언어, 도움말, 버전 | `mcp-refresh-doctor --version` 은 `0.2.1` |
 
 종료 코드: `0` 서버는 갱신 준비 완료(클라이언트 원인), `1` 서버 원인 발견, `2` 판정 불가 또는 사용법 오류.
 
@@ -75,8 +80,8 @@ node dist/cli.js demo
 한 터미널에서 연습용 서버를 띄우고 다른 터미널에서 점검합니다. 포트가 이미 사용 중이면 다른 `--port` 를 쓰고, `check` 주소에도 `serve` 가 출력한 포트를 씁니다.
 
 ```bash
-node dist/cli.js serve --preset refresh-needs-secret --port 18790
-node dist/cli.js check http://127.0.0.1:18790/mcp --auto-consent
+mcp-refresh-doctor serve --preset refresh-needs-secret --port 18790
+mcp-refresh-doctor check http://127.0.0.1:18790/mcp --auto-consent
 ```
 
 ![서버 원인 판정 결과](docs/images/02-check-server-side.ko.png)
@@ -103,8 +108,8 @@ node dist/cli.js check http://127.0.0.1:18790/mcp --auto-consent
 클라이언트는 `401` 과 `error="invalid_token"` (RFC 6750)을 받을 때만 갱신을 시작합니다. `403` 이면 포기하고 사용자에게 다시 로그인을 요구합니다.
 
 ```bash
-node dist/cli.js serve --preset expired-403 --ttl 5 --port 18791
-node dist/cli.js check http://127.0.0.1:18791/mcp --auto-consent --wait-expiry
+mcp-refresh-doctor serve --preset expired-403 --ttl 5 --port 18791
+mcp-refresh-doctor check http://127.0.0.1:18791/mcp --auto-consent --wait-expiry
 ```
 
 ![실제 만료된 토큰에 403 응답](docs/images/03-expired-403.ko.png)
@@ -127,7 +132,7 @@ node dist/cli.js check http://127.0.0.1:18791/mcp --auto-consent --wait-expiry
 ### 시나리오 3: 실제 원격 서버
 
 ```bash
-node dist/cli.js check https://your-server.example.com/mcp --out report.json
+mcp-refresh-doctor check https://your-server.example.com/mcp --out report.json
 ```
 
 로그인 주소가 출력됩니다(브라우저도 열어 보려 합니다). 한 번 승인하면, 도구가 직접 등록한 별도 테스트 클라이언트로 수명주기를 돌리므로 실제 클라이언트의 토큰은 건드리지 않습니다. `report.json` 을 버그 리포트에 붙이세요. 루프백이 아닌 곳에 대한 `http://` 는 거부됩니다.
@@ -242,6 +247,17 @@ flowchart LR
 | `serve` 포트가 이미 사용 중 | 그 포트를 쓰는 다른 프로세스 | 다른 `--port`, 또는 무작위 `--port 0` |
 
 ## 개발·기여
+
+소스에서 빌드하려면 Node.js 22 이상과 git 이 필요합니다.
+
+```bash
+git clone https://github.com/LeeGyeongPil/mcp-refresh-doctor.git
+cd mcp-refresh-doctor
+npm ci
+npm run build
+```
+
+빌드한 CLI 는 `node dist/cli.js` 로 실행하며(예: `node dist/cli.js demo`) `mcp-refresh-doctor` 와 같습니다(`npm link` 를 하면 그 명령이 생깁니다).
 
 ```bash
 npm test           # CI 가 돌리는 것: 단위·in-process 시험. 소켓·자식 프로세스·실제 대기 없음

@@ -14,23 +14,28 @@ Find out why a remote MCP server keeps asking users to log in again. `mcp-refres
 
 ## Install
 
-Prerequisites: Node.js 22 or later and git (`brew install node git`, or `apt-get install -y nodejs npm git` on Debian/Ubuntu; check that `node --version` prints v22 or higher). The default Debian/Ubuntu packages are often older; if so, install Node.js from https://nodejs.org/en/download (or a version manager such as nvm).
+Prerequisite: Node.js 22 or later (`brew install node`, or `apt-get install -y nodejs npm` on Debian/Ubuntu; check that `node --version` prints v22 or higher). The default Debian/Ubuntu packages are often older; if so, install Node.js from https://nodejs.org/en/download (or a version manager such as nvm).
+
+Run it without installing anything:
 
 ```bash
-git clone https://github.com/LeeGyeongPil/mcp-refresh-doctor.git
-cd mcp-refresh-doctor
-npm ci
-npm run build
+npx mcp-refresh-doctor demo
 ```
 
-The commands below use `node dist/cli.js`. After `npm link` (or once installed from a registry) the same thing is `mcp-refresh-doctor`.
+Or install it globally from npm (version 0.2.1 at the time of writing, [npm package](https://www.npmjs.com/package/mcp-refresh-doctor)):
+
+```bash
+npm i -g mcp-refresh-doctor
+```
+
+The commands below use the installed `mcp-refresh-doctor` command. With `npx`, put `npx ` in front of each command. To build from source instead, see [Development](#development).
 
 ## Quick start
 
 No server and no network needed. This runs six practice mock servers in-process (no sockets, no ports) and checks each one with the same engine as `check`:
 
 ```bash
-node dist/cli.js demo
+mcp-refresh-doctor demo
 ```
 
 ```
@@ -58,15 +63,15 @@ These practice servers are mock servers I wrote to reproduce reported failure mo
 
 | Command / option | What it does | Example |
 |---|---|---|
-| `check <mcp-url>` | Logs in once (one browser login), then runs checks C01 to C14 | `node dist/cli.js check https://mcp.example.com/mcp` |
+| `check <mcp-url>` | Logs in once (one browser login), then runs checks C01 to C14 | `mcp-refresh-doctor check https://mcp.example.com/mcp` |
 | `--auto-consent` | Follows the authorize redirect without a browser (loopback test servers only) | `check http://127.0.0.1:8787/mcp --auto-consent` |
 | `--wait-expiry` | Also waits until the access token really expires and checks the response (C15) | `check ... --wait-expiry --max-wait 3700` |
 | `--client-id <id> --redirect-port <n>` | Use a pre-registered public client instead of dynamic registration | |
 | `--scope`, `--timeout <sec>`, `--allow-http` | Override scope, per-request timeout, allow plain http to non-loopback hosts (not recommended) | |
 | `--json`, `--out <file>` | Print or save the JSON report | `check ... --json` |
 | `serve --preset <name>` | Start a practice mock server on 127.0.0.1 (`--port`, `--ttl`) | `serve --preset expired-403 --ttl 5` |
-| `demo [--json]` | Check all six presets offline | `node dist/cli.js demo --json` |
-| `--lang en\|ko`, `-h`, `-v` | Output language, help, version | `node dist/cli.js --version` prints `0.2.1` |
+| `demo [--json]` | Check all six presets offline | `mcp-refresh-doctor demo --json` |
+| `--lang en\|ko`, `-h`, `-v` | Output language, help, version | `mcp-refresh-doctor --version` prints `0.2.1` |
 
 Exit codes: `0` server is refresh-ready (client-side cause), `1` server-side cause found, `2` inconclusive or usage error.
 
@@ -75,8 +80,8 @@ Exit codes: `0` server is refresh-ready (client-side cause), `1` server-side cau
 Start a practice server in one terminal and check it from another. If the port is taken, pick another `--port` and use the port `serve` prints in the `check` URL:
 
 ```bash
-node dist/cli.js serve --preset refresh-needs-secret --port 18790
-node dist/cli.js check http://127.0.0.1:18790/mcp --auto-consent
+mcp-refresh-doctor serve --preset refresh-needs-secret --port 18790
+mcp-refresh-doctor check http://127.0.0.1:18790/mcp --auto-consent
 ```
 
 ![Check result with a server-side verdict](docs/images/02-check-server-side.png)
@@ -103,8 +108,8 @@ How to fix:
 Clients start a refresh only when they get `401` with `error="invalid_token"` (RFC 6750). A `403` makes them give up and ask the user to log in again.
 
 ```bash
-node dist/cli.js serve --preset expired-403 --ttl 5 --port 18791
-node dist/cli.js check http://127.0.0.1:18791/mcp --auto-consent --wait-expiry
+mcp-refresh-doctor serve --preset expired-403 --ttl 5 --port 18791
+mcp-refresh-doctor check http://127.0.0.1:18791/mcp --auto-consent --wait-expiry
 ```
 
 ![Really expired token answered with 403](docs/images/03-expired-403.png)
@@ -127,7 +132,7 @@ How to fix:
 ### Scenario 3: a real remote server
 
 ```bash
-node dist/cli.js check https://your-server.example.com/mcp --out report.json
+mcp-refresh-doctor check https://your-server.example.com/mcp --out report.json
 ```
 
 The tool prints a login URL (and tries to open your browser). Approve once; it then runs the lifecycle with a separate test client it registers itself, so your real client's tokens are not touched. Attach `report.json` to a bug report. Plain `http://` to non-loopback hosts is refused:
@@ -240,6 +245,17 @@ flowchart LR
 | Port already in use for `serve` | Another process on that port | Use another `--port`, or `--port 0` for a random one |
 
 ## Development
+
+To build from source you need Node.js 22 or later and git:
+
+```bash
+git clone https://github.com/LeeGyeongPil/mcp-refresh-doctor.git
+cd mcp-refresh-doctor
+npm ci
+npm run build
+```
+
+Run the built CLI with `node dist/cli.js` (for example `node dist/cli.js demo`); it is the same as `mcp-refresh-doctor` (or run `npm link` to get that command).
 
 ```bash
 npm test           # what CI runs: unit and in-process tests, no sockets, no child processes, no real waits
