@@ -22,7 +22,7 @@ Run it without installing anything:
 npx mcp-refresh-doctor demo
 ```
 
-Or install it globally from npm (version 0.2.1 at the time of writing, [npm package](https://www.npmjs.com/package/mcp-refresh-doctor)):
+Or install it globally from npm (version 0.2.2 at the time of writing, [npm package](https://www.npmjs.com/package/mcp-refresh-doctor)):
 
 ```bash
 npm i -g mcp-refresh-doctor
@@ -71,7 +71,7 @@ These practice servers are mock servers I wrote to reproduce reported failure mo
 | `--json`, `--out <file>` | Print or save the JSON report | `check ... --json` |
 | `serve --preset <name>` | Start a practice mock server on 127.0.0.1 (`--port`, `--ttl`) | `serve --preset expired-403 --ttl 5` |
 | `demo [--json]` | Check all six presets offline | `mcp-refresh-doctor demo --json` |
-| `--lang en\|ko`, `-h`, `-v` | Output language, help, version | `mcp-refresh-doctor --version` prints `0.2.1` |
+| `--lang en\|ko`, `-h`, `-v` | Output language, help, version | `mcp-refresh-doctor --version` prints `0.2.2` |
 
 Exit codes: `0` server is refresh-ready (client-side cause), `1` server-side cause found, `2` inconclusive or usage error.
 

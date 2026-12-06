@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Docs: the README install section now leads with `npx` and a global npm install, and examples use the `mcp-refresh-doctor` command. Clone-and-build steps moved to the development section.
+
 ## 0.2.1
 
 - Korean output: the verdict line now shows the exit code in Korean (`판정: 서버 원인 (종료 코드 1)`) instead of the English word `exit`. English output is unchanged (`Verdict: SERVER-SIDE (exit 1)`).
